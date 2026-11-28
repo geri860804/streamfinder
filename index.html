@@ -2,15 +2,15 @@
 <html lang="hu">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#10111a"><meta name="description" content="Magyarországi streamingkereső">
-<link rel="manifest" href="manifest.webmanifest?v=6"><link rel="icon" href="icon.svg?v=6">
-<link rel="stylesheet" href="styles.css?v=6">
+<meta name="theme-color" content="#10111a"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="StreamFinder"><meta name="description" content="Magyarországi streamingkereső">
+<link rel="manifest" href="manifest.webmanifest?v=7"><link rel="icon" href="icon.svg?v=7" type="image/svg+xml"><link rel="apple-touch-icon" href="icon.svg?v=7">
+<link rel="stylesheet" href="styles.css?v=7">
 <title>StreamFinder</title>
 </head>
 <body>
 <header class="top">
   <div class="brand"><div class="logo">▶</div><div><b>StreamFinder</b><small>Találd meg, hol nézheted</small></div></div>
-  <button id="settingsBtn" class="icon-btn" aria-label="Beállítások">⚙</button>
+  <div class="header-actions"><button id="installBtn" class="icon-btn install-btn" type="button" hidden aria-label="Alkalmazás telepítése">＋</button><button id="settingsBtn" class="icon-btn" aria-label="Beállítások">⚙</button></div>
 </header>
 <main>
   <section class="hero">
@@ -46,4 +46,28 @@
   <button id="saveKey" class="primary">Mentés</button>
 </dialog>
 <script src="app.js?v=6"></script>
+<script>
+(() => {
+  let installPrompt = null;
+  const installButton = document.getElementById("installBtn");
+  window.addEventListener("beforeinstallprompt", event => {
+    event.preventDefault();
+    installPrompt = event;
+    installButton.hidden = false;
+    installButton.setAttribute("aria-label", "StreamFinder telepítése");
+    installButton.textContent = "＋";
+  });
+  installButton.addEventListener("click", async () => {
+    if (!installPrompt) return;
+    installPrompt.prompt();
+    await installPrompt.userChoice;
+    installPrompt = null;
+    installButton.hidden = true;
+  });
+  window.addEventListener("appinstalled", () => {
+    installPrompt = null;
+    installButton.hidden = true;
+  });
+})();
+</script>
 </body></html>
