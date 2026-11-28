@@ -86,15 +86,11 @@ function availableProviderKeys(checked) {
   return PROVIDERS.filter(p => present.has(p.key));
 }
 
-function renderProviderFilters(available) {
-  if (!available.length) {
-    providerFilters.innerHTML = "";
-    return;
-  }
+function renderProviderFilters() {
   providerFilters.innerHTML =
-    '<div class="filter-heading"><strong>Szolgáltató szerinti szűrés</strong><button type="button" class="clear-filters" id="clearProviderFilters">Összes mutatása</button></div>' +
+    '<div class="filter-heading"><strong>Szolgáltató szerinti szűrés</strong><div class="filter-actions"><button type="button" class="clear-filters" id="selectAllProviders">Összes</button><button type="button" class="clear-filters" id="clearProviderFilters">Egyik sem</button></div></div>' +
     '<div class="provider-filter-list">' +
-    available.map(p => '<button type="button" class="provider-filter' + (selectedProviderKeys.has(p.key) ? ' active' : '') + '" data-provider-filter="' + p.key + '" aria-pressed="' + (selectedProviderKeys.has(p.key) ? 'true' : 'false') + '">' + esc(p.label) + '</button>').join("") +
+    PROVIDERS.map(p => '<button type="button" class="provider-filter' + (selectedProviderKeys.has(p.key) ? ' active' : '') + '" data-provider-filter="' + p.key + '" aria-pressed="' + (selectedProviderKeys.has(p.key) ? 'true' : 'false') + '">' + esc(p.label) + '</button>').join("") +
     '</div>';
   providerFilters.querySelectorAll("[data-provider-filter]").forEach(btn => {
     btn.addEventListener("click", () => {
@@ -103,6 +99,10 @@ function renderProviderFilters(available) {
       else selectedProviderKeys.add(key);
       updateVisibleResults();
     });
+  });
+  document.querySelector("#selectAllProviders").addEventListener("click", () => {
+    selectedProviderKeys = new Set(PROVIDERS.map(p => p.key));
+    updateVisibleResults();
   });
   document.querySelector("#clearProviderFilters").addEventListener("click", () => {
     selectedProviderKeys.clear();
@@ -210,10 +210,7 @@ async function runSearch(term, resetFilters = true) {
     if (thisSearch !== searchSequence) return;
 
     currentChecked = checked;
-    const available = availableProviderKeys(checked);
-    const availableKeys = new Set(available.map(p => p.key));
-    selectedProviderKeys = new Set([...selectedProviderKeys].filter(key => availableKeys.has(key)));
-    renderProviderFilters(available);
+    renderProviderFilters();
 
     const withOffers = checked.filter(({ hu }) => includeRentBuy.checked ? hasAnyOffer(hu) : hasSubscription(hu));
     if (!withOffers.length) {
