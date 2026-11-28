@@ -110,15 +110,30 @@ function renderProviderFilters() {
   });
 }
 
-function providerList(items, label) {
+function providerSearchUrl(provider, title) {
+  const q = encodeURIComponent(title);
+  const key = providerKey(provider);
+  const urls = {
+    netflix: "https://www.netflix.com/search?q=" + q,
+    disney: "https://www.disneyplus.com/search?q=" + q,
+    max: "https://www.max.com/search?q=" + q,
+    skyshowtime: "https://www.skyshowtime.com/hu/search?q=" + q,
+    prime: "https://www.primevideo.com/search/ref=atv_nb_sr?phrase=" + q,
+    apple: "https://tv.apple.com/search?term=" + q
+  };
+  return urls[key] || "https://www.google.com/search?q=" + encodeURIComponent(provider.provider_name + " " + title);
+}
+
+function providerList(items, label, title) {
   if (!items?.length) return "";
   const filtered = selectedProviderKeys.size
     ? items.filter(p => selectedProviderKeys.has(providerKey(p)))
     : items;
   if (!filtered.length) return "";
   return '<div class="kind">' + label + '</div><div class="providers">' + filtered.map(p =>
-    '<div class="provider">' + (p.logo_path ? '<img src="' + IMG.replace("w342", "w92") + p.logo_path + '" alt="">' : "") +
-    '<span>' + esc(p.provider_name) + '</span></div>'
+    '<a class="provider provider-link" href="' + esc(providerSearchUrl(p, title)) + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(p.provider_name + " megnyitása: " + title) + '">' +
+    (p.logo_path ? '<img src="' + IMG.replace("w342", "w92") + p.logo_path + '" alt="">' : "") +
+    '<span>' + esc(p.provider_name) + '</span><span class="provider-open">Megnyitás ↗</span></a>'
   ).join("") + '</div>';
 }
 
@@ -145,9 +160,9 @@ function renderItem(item, hu) {
   const year = (item.release_date || item.first_air_date || "").slice(0, 4);
   const poster = item.poster_path ? IMG + item.poster_path : "";
   const offers = [
-    providerList(hu.flatrate, "Előfizetéssel"),
-    includeRentBuy.checked ? providerList(hu.rent, "Kölcsönzés") : "",
-    includeRentBuy.checked ? providerList(hu.buy, "Vásárlás") : ""
+    providerList(hu.flatrate, "Előfizetéssel", title),
+    includeRentBuy.checked ? providerList(hu.rent, "Kölcsönzés", title) : "",
+    includeRentBuy.checked ? providerList(hu.buy, "Vásárlás", title) : ""
   ].filter(Boolean).join("");
   const card = document.createElement("article");
   card.className = "movie";
