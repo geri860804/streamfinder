@@ -1,17 +1,29 @@
 {
-  "name": "StreamFinder",
+  "id": "./",
+  "name": "StreamFinder – Magyar streamingkereső",
   "short_name": "StreamFinder",
-  "start_url": "./",
+  "description": "Találd meg, hol nézheted kedvenc filmjeidet és sorozataidat Magyarországon.",
+  "lang": "hu-HU",
+  "start_url": "./?source=pwa",
+  "scope": "./",
   "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait",
   "background_color": "#10111a",
   "theme_color": "#10111a",
-  "description": "Magyarországi streamingkereső",
+  "categories": ["entertainment", "video"],
   "icons": [
     {
-      "src": "icon.svg",
+      "src": "icon.svg?v=7",
       "sizes": "any",
       "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "icon.svg?v=7",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
     }
   ]
 }
