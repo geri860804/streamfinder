@@ -4,15 +4,26 @@ const form = document.querySelector("#searchForm");
 const query = document.querySelector("#query");
 const statusEl = document.querySelector("#status");
 const results = document.querySelector("#results");
+const providerFilters = document.querySelector("#providerFilters");
 const dialog = document.querySelector("#settings");
 const keyInput = document.querySelector("#apiKey");
 const typeButtons = [...document.querySelectorAll("[data-type]")];
 const includeRentBuy = document.querySelector("#includeRentBuy");
 
+const PROVIDERS = [
+  { key: "netflix", label: "Netflix", test: name => /netflix/i.test(name) },
+  { key: "disney", label: "Disney+", test: name => /disney/i.test(name) },
+  { key: "max", label: "Max", test: name => /(^|\\s)(max|hbo max)(\\s|$)/i.test(name) },
+  { key: "skyshowtime", label: "SkyShowtime", test: name => /skyshowtime/i.test(name) },
+  { key: "prime", label: "Amazon Prime Video", test: name => /prime video/i.test(name) },
+  { key: "apple", label: "Apple TV+", test: name => /apple tv(?! store)/i.test(name) }
+];
+
 let selectedType = "movie";
 let apiKey = localStorage.getItem("sf_tmdb_key") || "";
 let lastTerm = "";
 let searchSequence = 0;
+let selectedProviderKeys = new Set();
 keyInput.value = apiKey;
 includeRentBuy.checked = localStorage.getItem("sf_include_rent_buy") === "true";
 
@@ -31,14 +42,16 @@ typeButtons.forEach(btn => btn.addEventListener("click", () => {
     b.setAttribute("aria-pressed", b === btn ? "true" : "false");
   });
   query.placeholder = selectedType === "movie" ? "Film címe…" : "Sorozat címe…";
+  selectedProviderKeys.clear();
   results.innerHTML = "";
+  providerFilters.innerHTML = "";
   statusEl.textContent = selectedType === "movie" ? "Filmek keresése Magyarországon." : "Sorozatok keresése Magyarországon.";
-  if (lastTerm) runSearch(lastTerm);
+  if (lastTerm) runSearch(lastTerm, true);
 }));
 
 includeRentBuy.addEventListener("change", () => {
   localStorage.setItem("sf_include_rent_buy", String(includeRentBuy.checked));
-  if (lastTerm) runSearch(lastTerm);
+  if (lastTerm) runSearch(lastTerm, false);
 });
 
 function esc(s = "") {
@@ -47,17 +60,70 @@ function esc(s = "") {
 
 async function tmdb(path) {
   const r = await fetch(API + path + (path.includes("?") ? "&" : "?") + "api_key=" + encodeURIComponent(apiKey) + "&language=hu-HU");
-  if (!r.ok) throw new Error(r.status === 401 ? "Érvénytelen API-kulcs. Ellenőrizd a beállításokat." : `A filmes adatbázis hibát jelzett (${r.status}).`);
+  if (!r.ok) throw new Error(r.status === 401 ? "Érvénytelen API-kulcs. Ellenőrizd a beállításokat." : "A filmes adatbázis hibát jelzett (" + r.status + ").");
   return r.json();
+}
+
+function providerKey(provider) {
+  const found = PROVIDERS.find(p => p.test(provider.provider_name || ""));
+  return found ? found.key : null;
+}
+
+function relevantOffers(hu) {
+  return [
+    ...(hu.flatrate || []),
+    ...(includeRentBuy.checked ? (hu.rent || []) : []),
+    ...(includeRentBuy.checked ? (hu.buy || []) : [])
+  ];
+}
+
+function availableProviderKeys(checked) {
+  const present = new Set();
+  checked.forEach(({ hu }) => relevantOffers(hu).forEach(p => {
+    const key = providerKey(p);
+    if (key) present.add(key);
+  }));
+  return PROVIDERS.filter(p => present.has(p.key));
+}
+
+function renderProviderFilters(available) {
+  if (!available.length) {
+    providerFilters.innerHTML = "";
+    return;
+  }
+  providerFilters.innerHTML =
+    '<div class="filter-heading"><strong>Szolgáltató szerinti szűrés</strong><button type="button" class="clear-filters" id="clearProviderFilters">Összes mutatása</button></div>' +
+    '<div class="provider-filter-list">' +
+    available.map(p => '<button type="button" class="provider-filter' + (selectedProviderKeys.has(p.key) ? ' active' : '') + '" data-provider-filter="' + p.key + '" aria-pressed="' + (selectedProviderKeys.has(p.key) ? 'true' : 'false') + '">' + esc(p.label) + '</button>').join("") +
+    '</div>';
+  providerFilters.querySelectorAll("[data-provider-filter]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const key = btn.dataset.providerFilter;
+      if (selectedProviderKeys.has(key)) selectedProviderKeys.delete(key);
+      else selectedProviderKeys.add(key);
+      updateVisibleResults();
+    });
+  });
+  document.querySelector("#clearProviderFilters").addEventListener("click", () => {
+    selectedProviderKeys.clear();
+    updateVisibleResults();
+  });
 }
 
 function providerList(items, label) {
   if (!items?.length) return "";
-  return `<div class="kind">${label}</div><div class="providers">${items.map(p => `<div class="provider">${p.logo_path ? `<img src="${IMG.replace("w342", "w92") + p.logo_path}" alt="">` : ""}<span>${esc(p.provider_name)}</span></div>`).join("")}</div>`;
+  const filtered = selectedProviderKeys.size
+    ? items.filter(p => selectedProviderKeys.has(providerKey(p)))
+    : items;
+  if (!filtered.length) return "";
+  return '<div class="kind">' + label + '</div><div class="providers">' + filtered.map(p =>
+    '<div class="provider">' + (p.logo_path ? '<img src="' + IMG.replace("w342", "w92") + p.logo_path + '" alt="">' : "") +
+    '<span>' + esc(p.provider_name) + '</span></div>'
+  ).join("") + '</div>';
 }
 
 async function getWatchData(item) {
-  const detail = await tmdb(`/${selectedType}/${item.id}/watch/providers`);
+  const detail = await tmdb('/' + selectedType + '/' + item.id + '/watch/providers');
   return detail.results?.HU || {};
 }
 
@@ -67,6 +133,11 @@ function hasSubscription(hu) {
 
 function hasAnyOffer(hu) {
   return hasSubscription(hu) || (hu.rent?.length > 0) || (hu.buy?.length > 0);
+}
+
+function matchesSelectedProvider(hu) {
+  if (!selectedProviderKeys.size) return true;
+  return relevantOffers(hu).some(p => selectedProviderKeys.has(providerKey(p)));
 }
 
 function renderItem(item, hu) {
@@ -80,16 +151,43 @@ function renderItem(item, hu) {
   ].filter(Boolean).join("");
   const card = document.createElement("article");
   card.className = "movie";
-  card.innerHTML = `${poster ? `<img class="poster" src="${poster}" alt="A(z) ${esc(title)} plakátja">` : `<div class="poster"></div>`}
-    <div><h2>${esc(title)}</h2><div class="meta">${year || "Évszám nélkül"} · ${selectedType === "movie" ? "Film" : "Sorozat"}</div>
-    ${offers || `<div class="none">Ehhez a címhez jelenleg nincs megjeleníthető magyarországi ajánlat.</div>`}
-    <div class="kind">Az adatok forrása: TMDB</div></div>`;
+  card.innerHTML = (poster ? '<img class="poster" src="' + poster + '" alt="A(z) ' + esc(title) + ' plakátja">' : '<div class="poster"></div>') +
+    '<div><h2>' + esc(title) + '</h2><div class="meta">' + (year || "Évszám nélkül") + ' · ' + (selectedType === "movie" ? "Film" : "Sorozat") + '</div>' +
+    (offers || '<div class="none">Ehhez a címhez jelenleg nincs megjeleníthető magyarországi ajánlat.</div>') +
+    '<div class="kind">Az adatok forrása: TMDB</div></div>';
   results.append(card);
 }
 
-async function runSearch(term) {
+let currentChecked = [];
+
+function updateVisibleResults() {
+  if (!currentChecked.length) return;
+  providerFilters.querySelectorAll("[data-provider-filter]").forEach(btn => {
+    const active = selectedProviderKeys.has(btn.dataset.providerFilter);
+    btn.classList.toggle("active", active);
+    btn.setAttribute("aria-pressed", active ? "true" : "false");
+  });
+  const visible = currentChecked.filter(({ hu }) =>
+    (includeRentBuy.checked ? hasAnyOffer(hu) : hasSubscription(hu)) && matchesSelectedProvider(hu)
+  );
+  results.innerHTML = "";
+  if (!visible.length) {
+    statusEl.textContent = "A kiválasztott szolgáltatóknál nincs találat ehhez a címhez. Válassz másik szolgáltatót, vagy koppints az „Összes mutatása” gombra.";
+    return;
+  }
+  const typeLabel = selectedType === "movie" ? "filmtalálat" : "sorozattalálat";
+  statusEl.textContent = selectedProviderKeys.size
+    ? visible.length + " " + typeLabel + " – a kiválasztott szolgáltatóknál:"
+    : visible.length + " " + typeLabel + " – " + (includeRentBuy.checked ? "minden elérhető ajánlat" : "előfizetéssel nézhető magyarországi találatok") + ":";
+  visible.forEach(({ item, hu }) => renderItem(item, hu));
+}
+
+async function runSearch(term, resetFilters = true) {
   const thisSearch = ++searchSequence;
   results.innerHTML = "";
+  providerFilters.innerHTML = "";
+  currentChecked = [];
+  if (resetFilters) selectedProviderKeys.clear();
   if (!apiKey) {
     statusEl.textContent = "A kereséshez előbb add meg a TMDB API-kulcsodat a ⚙ beállításokban.";
     dialog.showModal();
@@ -97,7 +195,7 @@ async function runSearch(term) {
   }
   statusEl.textContent = "Keresés…";
   try {
-    const data = await tmdb(`/search/${selectedType}?query=${encodeURIComponent(term)}&include_adult=false&page=1`);
+    const data = await tmdb('/search/' + selectedType + '?query=' + encodeURIComponent(term) + '&include_adult=false&page=1');
     const items = (data.results || []).filter(x => x.poster_path || x.title || x.name).slice(0, 10);
     if (thisSearch !== searchSequence) return;
     if (!items.length) {
@@ -111,17 +209,20 @@ async function runSearch(term) {
     }));
     if (thisSearch !== searchSequence) return;
 
-    const visible = checked.filter(({ hu }) => includeRentBuy.checked ? hasAnyOffer(hu) : hasSubscription(hu));
-    if (!visible.length) {
+    currentChecked = checked;
+    const available = availableProviderKeys(checked);
+    const availableKeys = new Set(available.map(p => p.key));
+    selectedProviderKeys = new Set([...selectedProviderKeys].filter(key => availableKeys.has(key)));
+    renderProviderFilters(available);
+
+    const withOffers = checked.filter(({ hu }) => includeRentBuy.checked ? hasAnyOffer(hu) : hasSubscription(hu));
+    if (!withOffers.length) {
       statusEl.textContent = includeRentBuy.checked
         ? "A találatok között nincs feltüntetett magyarországi előfizetéses, kölcsönzési vagy vásárlási ajánlat."
         : "Nem találtam előfizetéssel nézhető magyarországi találatot. Kapcsold be a kölcsönzés és vásárlás megjelenítését is, hátha úgy találunk ajánlatot.";
       return;
     }
-
-    const typeLabel = selectedType === "movie" ? "filmtalálat" : "sorozattalálat";
-    statusEl.textContent = `${visible.length} ${typeLabel} – ${includeRentBuy.checked ? "minden elérhető ajánlat" : "előfizetéssel nézhető magyarországi találatok"}:`;
-    visible.forEach(({ item, hu }) => renderItem(item, hu));
+    updateVisibleResults();
   } catch (err) {
     if (thisSearch === searchSequence) statusEl.textContent = err.message;
   }
@@ -132,7 +233,7 @@ form.addEventListener("submit", e => {
   const term = query.value.trim();
   if (!term) return;
   lastTerm = term;
-  runSearch(term);
+  runSearch(term, true);
 });
 
 if ("serviceWorker" in navigator) {
