@@ -20,3 +20,5 @@ dialog{background:#1b1c2a;color:white;border:1px solid var(--line);border-radius
 @media(max-width:520px){.filter-heading{padding:0 4px}.provider-filter{padding:8px 11px}}
 
 .header-actions{display:flex;align-items:center;gap:9px}.install-btn{font-size:14px;font-weight:750;padding:10px 13px;background:linear-gradient(135deg,#8b5cf6,#5b46d6);border-color:#8b5cf6}.install-btn[hidden]{display:none}
+
+.provider-link{color:#f3f0ff;text-decoration:none;cursor:pointer;transition:border-color .15s,background .15s}.provider-link:hover,.provider-link:focus-visible{background:#343750;border-color:#9b7af6;outline:none}.provider-open{font-size:10px;color:#c4b5fd;white-space:nowrap}
