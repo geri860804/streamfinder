@@ -1,24 +1,33 @@
-STREAMFINDER – első Androidra telepíthető változat
+STREAMFINDER – PWA és központi TMDB-kapcsolat
 
 MI EZ?
-Egy telepíthető webalkalmazás (PWA). HTTPS-en közzétéve Androidon a böngésző menüjéből
-„Telepítés” vagy „Hozzáadás a kezdőképernyőhöz” paranccsal saját ikont kap.
+Telepíthető webalkalmazás (PWA), saját StreamFinder ikonnal.
+Éles oldal: https://geri860804.github.io/streamfinder/
 
-FONTOS: A keresés TMDB API-kulcsot igényel.
-1. Hozz létre fiókot: https://www.themoviedb.org/
-2. Nyisd meg: https://www.themoviedb.org/settings/api
-3. Igényelj API-kulcsot (API Key / v3 auth).
-4. Az alkalmazásban a fogaskeréknél illeszd be a kulcsot és mentsd el.
+KÖZPONTI API-KULCS – FELHASZNÁLÓNKÉNTI KULCS NÉLKÜL
+A GitHub Pages statikus tárhely, ezért a TMDB API-kulcsot nem szabad az app.js fájlba tenni.
+A worker.js egy Cloudflare Worker háttérproxy. A TMDB-kulcs Cloudflare Secretként marad,
+és a böngésző csak a proxyt hívja.
 
-A kulcs a böngésző helyi tárhelyén tárolódik. Ne oszd meg másokkal.
-A TMDB adatbázis film- és sorozatkeresést, valamint HU régióra vonatkozó
-streaming-szolgáltatói adatokat ad. A kínálat nem minden szolgáltatónál teljes,
-és az adatok változhatnak. Ez a prototípus nem végez automatikus foglalást vagy vásárlást.
+EGYSZERI ÜZEMBE HELYEZÉS
+1. Hozz létre egy ingyenes Cloudflare-fiókot: https://dash.cloudflare.com/sign-up
+2. A Cloudflare Dashboardban nyisd meg: Workers & Pages → Create → Worker.
+3. Nevezd el például: streamfinder-api.
+4. Nyisd meg a Worker szerkesztőjét, és a teljes tartalmát cseréld le a GitHub-repó
+   worker.js fájljának tartalmára, majd Deploy.
+5. A Worker Settings → Variables and Secrets résznél adj hozzá egy Secretet:
+   Név: TMDB_API_KEY
+   Érték: a saját TMDB v3 API-kulcsod.
+   Mentsd el, majd szükség esetén redeploy.
+6. A Worker URL-je ilyen formájú lesz:
+   https://streamfinder-api.<a-te-cloudflare-azonosítód>.workers.dev
+7. Ezt a pontos URL-t küldd el az alkalmazás fejlesztőjének, hogy beállítsa a webappban.
+   A TMDB-kulcsot NE küldd el senkinek és NE tedd GitHubra.
 
-TELEPÍTÉS
-A PWA telepítéséhez HTTPS-es webtárhely szükséges. A csomag statikus fájlokból áll;
-feltehető például GitHub Pagesre vagy más HTTPS tárhelyre. Ez a ZIP önmagában
-nem APK, és még nincs közzétéve a Play Áruházban.
-
-A TMDB használati feltételei és attribúciója:
-https://www.themoviedb.org/documentation/api/terms-of-use
+FONTOS
+- A Worker jelenleg kizárólag a StreamFinder GitHub Pages eredetéről fogad böngészős kéréseket.
+- A Worker csak film/sorozat keresési és watch-provider végpontokat enged át.
+- Nyilvános szolgáltatásként érdemes Cloudflare rate limiting szabályt is beállítani.
+- A TMDB adatok elérhetősége és pontossága változhat.
+- A TMDB használati feltételei és attribúciója:
+  https://www.themoviedb.org/documentation/api/terms-of-use
