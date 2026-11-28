@@ -15,7 +15,7 @@ const PROVIDERS = [
   { key: "disney", label: "Disney+", test: name => /disney/i.test(name) },
   { key: "max", label: "Max", test: name => /(^|\\s)(max|hbo max)(\\s|$)/i.test(name) },
   { key: "skyshowtime", label: "SkyShowtime", test: name => /skyshowtime/i.test(name) },
-  { key: "prime", label: "Amazon Prime Video", test: name => /prime video/i.test(name) },
+  { key: "prime", label: "Amazon Prime Video", test: name => /amazon|prime video/i.test(name) },
   { key: "apple", label: "Apple TV / Store", test: name => /apple/i.test(name) }
 ];
 
