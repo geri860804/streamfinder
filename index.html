@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10111a"><meta name="description" content="Magyarországi streamingkereső">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="styles.css">
+<title>StreamFinder</title>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><div class="logo">▶</div><div><b>StreamFinder</b><small>Találd meg, hol nézheted</small></div></div>
+  <button id="settingsBtn" class="icon-btn" aria-label="Beállítások">⚙</button>
+</header>
+<main>
+  <section class="hero">
+    <span class="eyebrow">MAGYARORSZÁGI STREAMINGKÍNÁLAT</span>
+    <h1>Mit szeretnél<br><em>megnézni?</em></h1>
+    <p>Keress rá egy filmre vagy sorozatra, és nézd meg, melyik szolgáltatónál érhető el.</p>
+    <form id="searchForm" class="search">
+      <input id="query" type="search" placeholder="Film vagy sorozat címe…" autocomplete="off" required>
+      <button type="submit">Keresés <span>→</span></button>
+    </form>
+    <div class="country">🇭🇺 Magyarország · HU</div>
+  </section>
+  <section id="status" class="status" aria-live="polite">Írd be a keresett film vagy sorozat címét.</section>
+  <section id="results" class="results"></section>
+  <footer>Az adatokat a TMDB API szolgáltatja. This product uses the TMDB API but is not endorsed or certified by TMDB. A kínálat változhat.</footer>
+</main>
+<dialog id="settings">
+  <form method="dialog" class="dialog-head"><h2>Beállítások</h2><button class="icon-btn">✕</button></form>
+  <p>A kereséshez saját, ingyenes TMDB API-kulcs szükséges.</p>
+  <label for="apiKey">TMDB API-kulcs</label>
+  <input id="apiKey" type="password" placeholder="Illeszd be az API-kulcsot">
+  <p class="hint">Kulcs igénylése: <a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener">themoviedb.org/settings/api</a>. A kulcs ezen az eszközön, a böngészőben tárolódik.</p>
+  <button id="saveKey" class="primary">Mentés</button>
+</dialog>
+<script src="app.js"></script>
+</body></html>
