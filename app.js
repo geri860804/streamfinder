@@ -7,6 +7,11 @@ const results = document.querySelector("#results");
 const providerFilters = document.querySelector("#providerFilters");
 const typeButtons = [...document.querySelectorAll("[data-type]")];
 const includeRentBuy = document.querySelector("#includeRentBuy");
+const searchTab = document.querySelector("#searchTab");
+const favoritesTab = document.querySelector("#favoritesTab");
+const FAVORITES_KEY = "sf_favorites_v1";
+let favorites = JSON.parse(localStorage.getItem(FAVORITES_KEY) || "[]");
+let currentView = "search";
 
 const PROVIDERS = [
   { key: "netflix", label: "Netflix", test: name => /netflix/i.test(name) },
@@ -143,7 +148,7 @@ function matchesSelectedProvider(hu) {
   return relevantOffers(hu).some(p => selectedProviderKeys.has(providerKey(p)));
 }
 
-function renderItem(item, hu) {
+function renderItem(item, hu, type = selectedType) {
   const title = item.title || item.name;
   const year = (item.release_date || item.first_air_date || "").slice(0, 4);
   const poster = item.poster_path ? IMG + item.poster_path : "";
@@ -155,7 +160,7 @@ function renderItem(item, hu) {
   const card = document.createElement("article");
   card.className = "movie";
   card.innerHTML = (poster ? '<img class="poster" src="' + poster + '" alt="A(z) ' + esc(title) + ' plakátja">' : '<div class="poster"></div>') +
-    '<div><h2>' + esc(title) + '</h2><div class="meta">' + (year || "Évszám nélkül") + ' · ' + (selectedType === "movie" ? "Film" : "Sorozat") + '</div>' +
+    '<div><div class="movie-title-row"><h2>' + esc(title) + '</h2><button type="button" class="favorite-btn ' + (isFavorite(type, item.id) ? 'saved' : '') + '" data-favorite-type="' + type + '" data-favorite-id="' + item.id + '" aria-label="' + (isFavorite(type, item.id) ? 'Eltávolítás a kedvencekből' : 'Hozzáadás a kedvencekhez') + '">' + (isFavorite(type, item.id) ? '♥' : '♡') + '</button></div><div class="meta">' + (year || "Évszám nélkül") + ' · ' + (type === "movie" ? "Film" : "Sorozat") + '</div>' +
     (offers || '<div class="none">Ehhez a címhez jelenleg nincs megjeleníthető magyarországi ajánlat.</div>') +
     '<div class="kind">Az adatok forrása: TMDB</div></div>';
   results.append(card);
