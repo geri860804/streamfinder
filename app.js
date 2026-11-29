@@ -10,6 +10,8 @@ const includeRentBuy = document.querySelector("#includeRentBuy");
 const searchTab = document.querySelector("#searchTab");
 const favoritesTab = document.querySelector("#favoritesTab");
 const FAVORITES_KEY = "sf_favorites_v1";
+const IMDB_CACHE_KEY = "sf_imdb_cache_v1";
+let imdbCache = JSON.parse(localStorage.getItem(IMDB_CACHE_KEY) || "{}");
 let favorites = JSON.parse(localStorage.getItem(FAVORITES_KEY) || "[]");
 let currentView = "search";
 
@@ -130,9 +132,28 @@ function providerList(items, label, title) {
   ).join("") + '</div>';
 }
 
-async function getWatchData(item) {
-  const detail = await tmdb('/' + selectedType + '/' + item.id + '/watch/providers');
+async function getWatchData(item, type = selectedType) {
+  const detail = await tmdb('/' + type + '/' + item.id + '/watch/providers');
   return detail.results?.HU || {};
+}
+
+async function getImdbRating(item, type = selectedType) {
+  try {
+    const external = await tmdb('/' + type + '/' + item.id + '/external_ids');
+    const imdbId = external.imdb_id;
+    if (!imdbId) return null;
+    if (imdbCache[imdbId]) return imdbCache[imdbId];
+    const response = await fetch(API + '/omdb?i=' + encodeURIComponent(imdbId));
+    if (!response.ok) return null;
+    const data = await response.json();
+    if (data.Response !== "True" || !data.imdbRating || data.imdbRating === "N/A") return null;
+    const rating = { value: data.imdbRating, votes: data.imdbVotes || "" };
+    imdbCache[imdbId] = rating;
+    localStorage.setItem(IMDB_CACHE_KEY, JSON.stringify(imdbCache));
+    return rating;
+  } catch {
+    return null;
+  }
 }
 
 function hasSubscription(hu) {
@@ -159,8 +180,9 @@ function renderItem(item, hu, type = selectedType) {
   ].filter(Boolean).join("");
   const card = document.createElement("article");
   card.className = "movie";
+  const imdbBadge = item.imdbRating ? '<span class="imdb-rating">★ IMDb ' + esc(item.imdbRating.value) + '/10</span>' : '';
   card.innerHTML = (poster ? '<img class="poster" src="' + poster + '" alt="A(z) ' + esc(title) + ' plakátja">' : '<div class="poster"></div>') +
-    '<div><div class="movie-title-row"><h2>' + esc(title) + '</h2><button type="button" class="favorite-btn ' + (isFavorite(type, item.id) ? 'saved' : '') + '" data-favorite-type="' + type + '" data-favorite-id="' + item.id + '" aria-label="' + (isFavorite(type, item.id) ? 'Eltávolítás a kedvencekből' : 'Hozzáadás a kedvencekhez') + '">' + (isFavorite(type, item.id) ? '♥' : '♡') + '</button></div><div class="meta">' + (year || "Évszám nélkül") + ' · ' + (type === "movie" ? "Film" : "Sorozat") + '</div>' +
+    '<div><div class="movie-title-row"><div class="title-rating"><h2>' + esc(title) + '</h2>' + imdbBadge + '</div><button type="button" class="favorite-btn ' + (isFavorite(type, item.id) ? 'saved' : '') + '" data-favorite-type="' + type + '" data-favorite-id="' + item.id + '" aria-label="' + (isFavorite(type, item.id) ? 'Eltávolítás a kedvencekből' : 'Hozzáadás a kedvencekhez') + '">' + (isFavorite(type, item.id) ? '♥' : '♡') + '</button></div><div class="meta">' + (year || "Évszám nélkül") + ' · ' + (type === "movie" ? "Film" : "Sorozat") + '</div>' +
     (offers || '<div class="none">Ehhez a címhez jelenleg nincs megjeleníthető magyarországi ajánlat.</div>') +
     '<div class="kind">Az adatok forrása: TMDB</div></div>';
   results.append(card);
@@ -243,8 +265,11 @@ async function runSearch(term, resetFilters = true) {
     }
 
     const checked = await Promise.all(items.map(async item => {
-      try { return { item, hu: await getWatchData(item) }; }
-      catch { return { item, hu: {} }; }
+      const [hu, imdbRating] = await Promise.all([
+        getWatchData(item, selectedType).catch(() => ({})),
+        getImdbRating(item, selectedType)
+      ]);
+      return { item: { ...item, imdbRating }, hu };
     }));
     if (thisSearch !== searchSequence) return;
 
