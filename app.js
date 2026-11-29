@@ -1,12 +1,10 @@
-const API = "https://api.themoviedb.org/3";
+const API = "https://streamfinder-api.csernak-gergo.workers.dev/api";
 const IMG = "https://image.tmdb.org/t/p/w342";
 const form = document.querySelector("#searchForm");
 const query = document.querySelector("#query");
 const statusEl = document.querySelector("#status");
 const results = document.querySelector("#results");
 const providerFilters = document.querySelector("#providerFilters");
-const dialog = document.querySelector("#settings");
-const keyInput = document.querySelector("#apiKey");
 const typeButtons = [...document.querySelectorAll("[data-type]")];
 const includeRentBuy = document.querySelector("#includeRentBuy");
 
@@ -20,20 +18,10 @@ const PROVIDERS = [
 ];
 
 let selectedType = "movie";
-let apiKey = localStorage.getItem("sf_tmdb_key") || "";
 let lastTerm = "";
 let searchSequence = 0;
 let selectedProviderKeys = new Set();
-keyInput.value = apiKey;
 includeRentBuy.checked = localStorage.getItem("sf_include_rent_buy") === "true";
-
-document.querySelector("#settingsBtn").onclick = () => dialog.showModal();
-document.querySelector("#saveKey").onclick = () => {
-  apiKey = keyInput.value.trim();
-  localStorage.setItem("sf_tmdb_key", apiKey);
-  dialog.close();
-  statusEl.textContent = apiKey ? "API-kulcs elmentve. Már kereshetsz is." : "Add meg a TMDB API-kulcsot a kereséshez.";
-};
 
 typeButtons.forEach(btn => btn.addEventListener("click", () => {
   selectedType = btn.dataset.type;
@@ -59,8 +47,8 @@ function esc(s = "") {
 }
 
 async function tmdb(path) {
-  const r = await fetch(API + path + (path.includes("?") ? "&" : "?") + "api_key=" + encodeURIComponent(apiKey) + "&language=hu-HU");
-  if (!r.ok) throw new Error(r.status === 401 ? "Érvénytelen API-kulcs. Ellenőrizd a beállításokat." : "A filmes adatbázis hibát jelzett (" + r.status + ").");
+  const r = await fetch(API + path + (path.includes("?") ? "&" : "?") + "language=hu-HU");
+  if (!r.ok) throw new Error("A filmes adatbázis hibát jelzett (" + r.status + ").");
   return r.json();
 }
 
@@ -203,11 +191,6 @@ async function runSearch(term, resetFilters = true) {
   providerFilters.innerHTML = "";
   currentChecked = [];
   if (resetFilters) selectedProviderKeys.clear();
-  if (!apiKey) {
-    statusEl.textContent = "A kereséshez előbb add meg a TMDB API-kulcsodat a ⚙ beállításokban.";
-    dialog.showModal();
-    return;
-  }
   statusEl.textContent = "Keresés…";
   try {
     const data = await tmdb('/search/' + selectedType + '?query=' + encodeURIComponent(term) + '&include_adult=false&page=1');
