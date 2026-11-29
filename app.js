@@ -269,6 +269,7 @@ form.addEventListener("submit", e => {
   const term = query.value.trim();
   if (!term) return;
   lastTerm = term;
+  if (currentView !== "search") showView("search");
   runSearch(term, true);
 });
 
