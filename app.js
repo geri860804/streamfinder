@@ -166,10 +166,46 @@ function renderItem(item, hu, type = selectedType) {
   results.append(card);
 }
 
+function isFavorite(type, id) { return favorites.some(f => f.type === type && String(f.item.id) === String(id)); }
+function saveFavorites() { localStorage.setItem(FAVORITES_KEY, JSON.stringify(favorites)); updateFavoriteTab(); }
+function updateFavoriteTab() { favoritesTab.textContent = "♥ Kedvencek (" + favorites.length + ")"; }
+function showView(view) {
+  currentView = view;
+  searchTab.classList.toggle("active", view === "search");
+  favoritesTab.classList.toggle("active", view === "favorites");
+  providerFilters.hidden = view === "favorites";
+  if (view === "favorites") {
+    results.innerHTML = "";
+    statusEl.textContent = favorites.length ? "Az elmentett filmjeid és sorozataid:" : "Még nincsenek kedvenceid. A keresési találatoknál koppints a ♡ jelre!";
+    favorites.forEach(f => renderItem(f.item, f.hu, f.type));
+  } else {
+    updateVisibleResults();
+  }
+}
+favoritesTab.addEventListener("click", () => showView("favorites"));
+searchTab.addEventListener("click", () => showView("search"));
+results.addEventListener("click", event => {
+  const btn = event.target.closest("[data-favorite-id]");
+  if (!btn) return;
+  const type = btn.dataset.favoriteType;
+  const id = btn.dataset.favoriteId;
+  const existing = favorites.findIndex(f => f.type === type && String(f.item.id) === String(id));
+  if (existing >= 0) favorites.splice(existing, 1);
+  else {
+    const found = currentChecked.find(f => f.item.id === Number(id));
+    if (!found) return;
+    favorites.push({ type, item: found.item, hu: found.hu });
+  }
+  saveFavorites();
+  if (currentView === "favorites") showView("favorites");
+  else updateVisibleResults();
+});
+updateFavoriteTab();
+
 let currentChecked = [];
 
 function updateVisibleResults() {
-  if (!currentChecked.length) return;
+  if (currentView !== "search" || !currentChecked.length) return;
   providerFilters.querySelectorAll("[data-provider-filter]").forEach(btn => {
     const active = selectedProviderKeys.has(btn.dataset.providerFilter);
     btn.classList.toggle("active", active);
