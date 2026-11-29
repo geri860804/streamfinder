@@ -21,7 +21,7 @@ function json(body, status, origin) {
 
 function allowedPath(path) {
   if (/^\/search\/(movie|tv)$/.test(path)) return true;
-  return /^\/(movie|tv)\/\d+\/watch\/providers$/.test(path);
+  return /^\/(movie|tv)\/\d+\/(watch\/providers|external_ids)$/.test(path);
 }
 
 export default {
@@ -33,10 +33,28 @@ export default {
     }
     if (origin !== ALLOWED_ORIGIN) return json({ error: "Origin not allowed" }, 403, origin);
     if (request.method !== "GET") return json({ error: "Method not allowed" }, 405, origin);
-    if (!env.TMDB_API_KEY) return json({ error: "Server API key is not configured" }, 503, origin);
-
     const incoming = new URL(request.url);
     const path = incoming.pathname.replace(/^\/api/, "");
+
+    if (path === "/omdb") {
+      if (!env.OMDB_API_KEY) return json({ error: "OMDb API key is not configured" }, 503, origin);
+      const imdbId = incoming.searchParams.get("i") || "";
+      if (!/^tt\d+$/.test(imdbId)) return json({ error: "Invalid IMDb ID" }, 400, origin);
+      try {
+        const target = new URL("https://www.omdbapi.com/");
+        target.searchParams.set("i", imdbId);
+        target.searchParams.set("apikey", env.OMDB_API_KEY);
+        const upstream = await fetch(target.toString(), { headers: { "Accept": "application/json" } });
+        return new Response(await upstream.text(), {
+          status: upstream.status,
+          headers: { "Content-Type": upstream.headers.get("Content-Type") || "application/json", "Cache-Control": "public, max-age=86400", ...cors(origin) }
+        });
+      } catch {
+        return json({ error: "OMDb service is temporarily unavailable" }, 502, origin);
+      }
+    }
+
+    if (!env.TMDB_API_KEY) return json({ error: "Server API key is not configured" }, 503, origin);
     if (!allowedPath(path)) return json({ error: "Endpoint not allowed" }, 404, origin);
 
     const target = new URL(TMDB_API + path);
