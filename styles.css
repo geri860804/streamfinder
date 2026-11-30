@@ -60,3 +60,27 @@ dialog{background:#111b2e;color:white;border:1px solid var(--line);border-radius
 .featured-overview.expanded{display:block;overflow:visible}
 .featured-overview p{margin:0}
 .featured-overview-toggle{margin-top:5px;margin-bottom:7px}
+
+/* Cinematic card and provider polish */
+.results .featured{border-color:#6175a2;box-shadow:0 24px 62px #02071388,0 0 0 1px #9b8cff12 inset}
+.featured-copy{background:linear-gradient(115deg,#121f36dd,#11192bdc 76%,#17172ed9)}
+.featured .imdb-rating,.movie .imdb-rating{background:linear-gradient(110deg,#27375c,#342e61);border-color:#7584c1;color:#e0e5ff;box-shadow:0 3px 14px #050b1b66}
+.featured .imdb-rating{font-size:11px;padding:5px 9px;border-radius:8px}
+.favorite-btn{transition:transform .18s ease,background .18s ease,border-color .18s ease,color .18s ease;box-shadow:0 4px 12px #02071355}
+.favorite-btn:hover{transform:translateY(-2px);border-color:#9b8cff;background:#31365d}
+.favorite-btn.saved{box-shadow:0 0 0 3px #ff83b622,0 0 18px #ff83b633}
+.provider{min-height:39px;padding:6px 9px;gap:8px;border-radius:11px;background:linear-gradient(135deg,#1d2d49,#17243b);border-color:#3a4e70;box-shadow:0 3px 10px #02071330}
+.provider img{width:25px;height:25px;object-fit:contain;padding:2px;background:#0b1425;border:1px solid #ffffff16;border-radius:7px}
+.provider-link{position:relative;overflow:hidden}
+.provider-link:before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:linear-gradient(180deg,#718fff,#a78bfa);opacity:.85}
+.provider-link:hover{transform:translateY(-2px);box-shadow:0 7px 18px #050b1b88;border-color:#8396d0}
+.provider-open{padding-left:3px;color:#c0c6ff;font-size:10px;font-weight:700}
+.featured .providers{gap:8px}
+.featured .provider{min-height:43px;padding:7px 10px}
+.featured .provider img{width:27px;height:27px}
+.featured .kind{letter-spacing:.6px;text-transform:uppercase;font-size:9px;color:#c0b7ff}
+.movie .kind{letter-spacing:.55px;text-transform:uppercase}
+.overview-toggle{border-radius:7px;padding:3px 7px;margin-left:-7px;transition:background .18s,color .18s}
+.overview-toggle:hover{background:#8d82ff18;text-decoration:none}
+@media(prefers-reduced-motion:no-preference){.favorite-btn.saved{animation:sf-heart-pop .28s ease-out}@keyframes sf-heart-pop{0%{transform:scale(.88)}65%{transform:scale(1.12)}100%{transform:scale(1)}}}
+@media(max-width:430px){.featured .provider{max-width:100%;width:max-content}.featured .provider-open{font-size:9px}.featured-copy{background:linear-gradient(180deg,#121d31f0,#121d31fa)}}
