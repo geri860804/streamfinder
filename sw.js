@@ -1,5 +1,5 @@
-const CACHE="streamfinder-v18";
-const FILES=["./","./index.html","./styles.css?v=14","./app.js?v=15","./manifest.webmanifest?v=7","./icon.svg?v=8"];
+const CACHE="streamfinder-v19";
+const FILES=["./","./index.html","./styles.css?v=14","./app.js?v=16","./manifest.webmanifest?v=7","./icon.svg?v=8"];
 self.addEventListener("install",e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));
 self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener("fetch",e=>{
