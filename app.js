@@ -4,6 +4,7 @@ const form = document.querySelector("#searchForm");
 const query = document.querySelector("#query");
 const statusEl = document.querySelector("#status");
 const results = document.querySelector("#results");
+const homeDiscovery = document.querySelector("#homeDiscovery");
 const providerFilters = document.querySelector("#providerFilters");
 const typeButtons = [...document.querySelectorAll("[data-type]")];
 const includeRentBuy = document.querySelector("#includeRentBuy");
@@ -220,6 +221,7 @@ function showView(view) {
   searchTab.classList.toggle("active", view === "search");
   favoritesTab.classList.toggle("active", view === "favorites");
   providerFilters.hidden = view === "favorites";
+  homeDiscovery.hidden = view !== "search" || Boolean(lastTerm);
   if (view === "favorites") {
     results.innerHTML = "";
     statusEl.textContent = favorites.length ? "Az elmentett filmjeid és sorozataid:" : "Még nincsenek kedvenceid. A keresési találatoknál koppints a ♡ jelre!";
@@ -288,6 +290,7 @@ async function runSearch(term, resetFilters = true) {
   results.innerHTML = "";
   providerFilters.innerHTML = "";
   currentChecked = [];
+  homeDiscovery.hidden = true;
   if (resetFilters) selectedProviderKeys.clear();
   statusEl.textContent = "Keresés…";
   try {
@@ -324,14 +327,66 @@ async function runSearch(term, resetFilters = true) {
   }
 }
 
+function movieTile(item, type) {
+  const title = item.title || item.name || "Ismeretlen cím";
+  const year = (item.release_date || item.first_air_date || "").slice(0,4);
+  const poster = item.poster_path ? IMG + item.poster_path : "";
+  return '<button type="button" class="discovery-tile" data-home-title="' + esc(title) + '" data-home-type="' + type + '">' + (poster ? '<img src="' + poster + '" alt="" loading="lazy">': '<span class="tile-placeholder">SF</span>') + '<span class="tile-info"><strong>' + esc(title) + '</strong><small>' + (year || "Most népszerű") + '</small><span class="tile-rating">★ ' + (item.vote_average ? Number(item.vote_average).toFixed(1) : "Új") + '</span></span></button>';
+}
+
+function renderHomeSection(title, subtitle, items, type) {
+  if (!items.length) return "";
+  return '<section class="discovery-section"><div class="discovery-heading"><div><span class="discovery-overline">FELFEDEZÉS</span><h2>' + title + '</h2><p>' + subtitle + '</p></div><span class="discovery-count">' + items.length + ' cím</span></div><div class="discovery-rail">' + items.map(item => movieTile(item,type)).join("") + '</div></section>';
+}
+
+async function loadHome() {
+  homeDiscovery.hidden = false;
+  homeDiscovery.innerHTML = '<div class="home-loading"><span class="loading-orb"></span><span>Összeállítjuk a mai filmes válogatást…</span></div>';
+  try {
+    const [movies, shows] = await Promise.all([tmdb("/trending/movie/week"), tmdb("/trending/tv/week")]);
+    const movieItems = (movies.results || []).slice(0,10);
+    const showItems = (shows.results || []).slice(0,10);
+    const lead = movieItems[0];
+    let spotlight = "";
+    if (lead) {
+      const title = lead.title || lead.name;
+      const backdrop = lead.backdrop_path ? "https://image.tmdb.org/t/p/w1280" + lead.backdrop_path : "";
+      spotlight = '<article class="home-spotlight"' + (backdrop ? ' style="--spotlight-image:url(&quot;' + backdrop + '&quot;)"' : "") + '><div class="spotlight-content"><span class="spotlight-tag"><i></i> A HÉT KIEMELT FILMJE</span><h2>' + esc(title) + '</h2><p>' + esc(lead.overview || "Fedezd fel, hol nézheted meg ezt a filmet Magyarországon.") + '</p><div class="spotlight-meta"><span>★ ' + (lead.vote_average ? Number(lead.vote_average).toFixed(1) + " / 10" : "Népszerű") + '</span><span>' + ((lead.release_date || "").slice(0,4) || "Film") + '</span></div><button type="button" class="spotlight-button" data-home-title="' + esc(title) + '" data-home-type="movie">Hol nézhetem meg? <b>→</b></button></div></article>';
+    }
+    homeDiscovery.innerHTML = spotlight + renderHomeSection("Most népszerű filmek","A nézők kedvencei ezen a héten",movieItems,"movie") + renderHomeSection("Felkapott sorozatok","Sorozatok, amelyekről most beszélnek",showItems,"tv");
+  } catch (error) {
+    homeDiscovery.innerHTML = '<div class="home-loading">A kezdőlap ajánlatai most nem tölthetők be. A kereső ettől még működik.</div>';
+  }
+}
+
+homeDiscovery.addEventListener("click", event => {
+  const button = event.target.closest("[data-home-title]");
+  if (!button) return;
+  selectedType = button.dataset.homeType;
+  typeButtons.forEach(b => {
+    const active = b.dataset.type === selectedType;
+    b.classList.toggle("active", active);
+    b.setAttribute("aria-pressed", active ? "true" : "false");
+  });
+  query.value = button.dataset.homeTitle;
+  query.placeholder = selectedType === "movie" ? "Film címe…" : "Sorozat címe…";
+  lastTerm = query.value;
+  homeDiscovery.hidden = true;
+  runSearch(lastTerm,true);
+  window.scrollTo({top:0,behavior:"smooth"});
+});
+
 form.addEventListener("submit", e => {
   e.preventDefault();
   const term = query.value.trim();
   if (!term) return;
   lastTerm = term;
+  homeDiscovery.hidden = true;
   if (currentView !== "search") showView("search");
   runSearch(term, true);
 });
+
+if (!lastTerm) loadHome();
 
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
