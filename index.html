@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#10111a"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="StreamFinder"><meta name="description" content="Magyarországi streamingkereső">
 <link rel="manifest" href="manifest.webmanifest?v=8"><link rel="icon" href="icon.svg?v=13" type="image/svg+xml"><link rel="apple-touch-icon" href="icon.svg?v=13">
-<link rel="stylesheet" href="styles.css?v=19">
+<link rel="stylesheet" href="styles.css?v=20">
 <title>StreamFinder</title>
 </head>
 <body>
@@ -39,13 +39,14 @@
     </label>
     <div class="country">🇭🇺 Magyarország · HU</div>
   </section>
+  <section id="homeDiscovery" class="home-discovery" aria-label="Filmajánló kezdőlap"></section>
   <nav class="view-tabs" aria-label="Nézetváltás"><button type="button" id="searchTab" class="view-tab active">Keresés</button><button type="button" id="favoritesTab" class="view-tab">♥ Kedvencek (0)</button></nav>
   <section id="status" class="status" aria-live="polite">Írd be a keresett film vagy sorozat címét.</section>
   <section id="providerFilters" class="provider-filters" aria-label="Szolgáltató szerinti szűrés"></section>
   <section id="results" class="results"></section>
   <footer>Az adatokat a TMDB API szolgáltatja. This product uses the TMDB API but is not endorsed or certified by TMDB. A kínálat változhat.</footer>
 </main>
-<script src="app.js?v=19"></script>
+<script src="app.js?v=20"></script>
 <script>
 (() => {
   let installPrompt = null;
