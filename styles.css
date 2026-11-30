@@ -46,3 +46,11 @@ dialog{background:#111b2e;color:white;border:1px solid var(--line);border-radius
 .featured .kind{margin-top:7px}
 .featured .providers{margin-bottom:5px}
 @media(max-width:650px){.results .featured{grid-template-columns:1fr;min-height:0}.featured-art{grid-row:1;min-height:170px;background-image:linear-gradient(0deg,#121d31 0%,#121d3100 65%),var(--featured-image)}.featured-copy{padding:21px}.featured h2{font-size:28px}}
+
+.movie-overview{color:#b2bfd7;font-size:12px;line-height:1.55;margin:9px 0 0}
+.movie-overview p{margin:0}
+.movie-overview.collapsed{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.movie-overview.expanded{display:block;overflow:visible}
+.overview-toggle{display:inline-flex;align-items:center;gap:7px;margin:6px 0 2px;padding:0;border:0;background:transparent;color:#b8b2ff;font:750 11px system-ui,sans-serif;cursor:pointer}
+.overview-toggle span{font-size:15px;line-height:1}
+.overview-toggle:hover{text-decoration:underline;color:#d4ceff}
