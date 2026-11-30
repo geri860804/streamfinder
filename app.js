@@ -188,6 +188,23 @@ function renderItem(item, hu, type = selectedType) {
   results.append(card);
 }
 
+function renderFeatured(item, hu, type = selectedType) {
+  const title = item.title || item.name;
+  const year = (item.release_date || item.first_air_date || "").slice(0, 4);
+  const backdrop = item.backdrop_path ? "https://image.tmdb.org/t/p/w1280" + item.backdrop_path : "";
+  const offers = [
+    providerList(hu.flatrate, "Előfizetéssel", title),
+    includeRentBuy.checked ? providerList(hu.rent, "Kölcsönzés", title) : "",
+    includeRentBuy.checked ? providerList(hu.buy, "Vásárlás", title) : ""
+  ].filter(Boolean).join("");
+  const card = document.createElement("article");
+  card.className = "featured";
+  if (backdrop) card.style.setProperty("--featured-image", 'url("' + backdrop + '")');
+  const rating = item.imdbRating ? '<span class="imdb-rating">★ IMDb ' + esc(item.imdbRating.value) + '/10</span>' : "";
+  card.innerHTML = '<div class="featured-copy"><div class="featured-kicker"><span class="featured-dot"></span> STREAMFINDER VÁLASZTÁS</div><h2>' + esc(title) + '</h2><div class="featured-meta">' + (year || "Évszám nélkül") + ' · ' + (type === "movie" ? "Film" : "Sorozat") + '</div>' + rating + '<p class="featured-overview">' + esc(item.overview || "Fedezd fel, hol érhető el ez a cím Magyarországon.") + '</p><div class="featured-actions"><button type="button" class="favorite-btn ' + (isFavorite(type, item.id) ? "saved" : "") + '" data-favorite-type="' + type + '" data-favorite-id="' + item.id + '" aria-label="Kedvenc váltása">' + (isFavorite(type, item.id) ? "♥" : "♡") + '</button></div><div class="featured-offers">' + (offers || '<div class="none">Nincs megjeleníthető magyarországi ajánlat.</div>') + '</div></div><div class="featured-art" aria-hidden="true"></div>';
+  results.append(card);
+}
+
 function isFavorite(type, id) { return favorites.some(f => f.type === type && String(f.item.id) === String(id)); }
 function saveFavorites() { localStorage.setItem(FAVORITES_KEY, JSON.stringify(favorites)); updateFavoriteTab(); }
 function updateFavoriteTab() { favoritesTab.textContent = "♥ Kedvencek (" + favorites.length + ")"; }
@@ -245,7 +262,7 @@ function updateVisibleResults() {
   statusEl.textContent = selectedProviderKeys.size
     ? visible.length + " " + typeLabel + " – a kiválasztott szolgáltatóknál:"
     : visible.length + " " + typeLabel + " – " + (includeRentBuy.checked ? "minden elérhető ajánlat" : "előfizetéssel nézhető magyarországi találatok") + ":";
-  visible.forEach(({ item, hu }) => renderItem(item, hu));
+  const [lead, ...rest] = visible;\n  renderFeatured(lead.item, lead.hu, selectedType);\n  rest.forEach(({ item, hu }) => renderItem(item, hu));
 }
 
 async function runSearch(term, resetFilters = true) {
