@@ -181,8 +181,11 @@ function renderItem(item, hu, type = selectedType) {
   const card = document.createElement("article");
   card.className = "movie";
   const imdbBadge = item.imdbRating ? '<span class="imdb-rating">★ IMDb ' + esc(item.imdbRating.value) + '/10</span>' : '';
+  const overview = item.overview || "Ehhez a címhez nem érhető el magyar nyelvű tartalmi leírás.";
+  const hasOverview = Boolean(item.overview);
   card.innerHTML = (poster ? '<img class="poster" src="' + poster + '" alt="A(z) ' + esc(title) + ' plakátja">' : '<div class="poster"></div>') +
     '<div><div class="movie-title-row"><div class="title-rating"><h2>' + esc(title) + '</h2>' + imdbBadge + '</div><button type="button" class="favorite-btn ' + (isFavorite(type, item.id) ? 'saved' : '') + '" data-favorite-type="' + type + '" data-favorite-id="' + item.id + '" aria-label="' + (isFavorite(type, item.id) ? 'Eltávolítás a kedvencekből' : 'Hozzáadás a kedvencekhez') + '">' + (isFavorite(type, item.id) ? '♥' : '♡') + '</button></div><div class="meta">' + (year || "Évszám nélkül") + ' · ' + (type === "movie" ? "Film" : "Sorozat") + '</div>' +
+    (hasOverview ? '<div class="movie-overview collapsed" data-overview><p>' + esc(overview) + '</p></div><button type="button" class="overview-toggle" aria-expanded="false">Teljes leírás <span>⌄</span></button>' : '<div class="none">' + esc(overview) + '</div>') +
     (offers || '<div class="none">Ehhez a címhez jelenleg nincs megjeleníthető magyarországi ajánlat.</div>') +
     '<div class="kind">Az adatok forrása: TMDB</div></div>';
   results.append(card);
@@ -224,6 +227,15 @@ function showView(view) {
 favoritesTab.addEventListener("click", () => showView("favorites"));
 searchTab.addEventListener("click", () => showView("search"));
 results.addEventListener("click", event => {
+  const overviewBtn = event.target.closest(".overview-toggle");
+  if (overviewBtn) {
+    const overview = overviewBtn.previousElementSibling;
+    const expanded = overview.classList.toggle("expanded");
+    overview.classList.toggle("collapsed", !expanded);
+    overviewBtn.setAttribute("aria-expanded", expanded ? "true" : "false");
+    overviewBtn.innerHTML = expanded ? 'Leírás bezárása <span>⌃</span>' : 'Teljes leírás <span>⌄</span>';
+    return;
+  }
   const btn = event.target.closest("[data-favorite-id]");
   if (!btn) return;
   const type = btn.dataset.favoriteType;
