@@ -262,7 +262,9 @@ function updateVisibleResults() {
   statusEl.textContent = selectedProviderKeys.size
     ? visible.length + " " + typeLabel + " – a kiválasztott szolgáltatóknál:"
     : visible.length + " " + typeLabel + " – " + (includeRentBuy.checked ? "minden elérhető ajánlat" : "előfizetéssel nézhető magyarországi találatok") + ":";
-  const [lead, ...rest] = visible;\n  renderFeatured(lead.item, lead.hu, selectedType);\n  rest.forEach(({ item, hu }) => renderItem(item, hu));
+  const [lead, ...rest] = visible;
+  renderFeatured(lead.item, lead.hu, selectedType);
+  rest.forEach(({ item, hu }) => renderItem(item, hu));
 }
 
 async function runSearch(term, resetFilters = true) {
