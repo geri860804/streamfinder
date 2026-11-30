@@ -204,7 +204,11 @@ function renderFeatured(item, hu, type = selectedType) {
   card.className = "featured";
   if (backdrop) card.style.setProperty("--featured-image", 'url("' + backdrop + '")');
   const rating = item.imdbRating ? '<span class="imdb-rating">★ IMDb ' + esc(item.imdbRating.value) + '/10</span>' : "";
-  card.innerHTML = '<div class="featured-copy"><div class="featured-kicker"><span class="featured-dot"></span> STREAMFINDER VÁLASZTÁS</div><h2>' + esc(title) + '</h2><div class="featured-meta">' + (year || "Évszám nélkül") + ' · ' + (type === "movie" ? "Film" : "Sorozat") + '</div>' + rating + '<p class="featured-overview">' + esc(item.overview || "Fedezd fel, hol érhető el ez a cím Magyarországon.") + '</p><div class="featured-actions"><button type="button" class="favorite-btn ' + (isFavorite(type, item.id) ? "saved" : "") + '" data-favorite-type="' + type + '" data-favorite-id="' + item.id + '" aria-label="Kedvenc váltása">' + (isFavorite(type, item.id) ? "♥" : "♡") + '</button></div><div class="featured-offers">' + (offers || '<div class="none">Nincs megjeleníthető magyarországi ajánlat.</div>') + '</div></div><div class="featured-art" aria-hidden="true"></div>';
+  const overview = item.overview || "";
+  const overviewMarkup = overview
+    ? '<div class="featured-overview collapsed" data-overview><p>' + esc(overview) + '</p></div><button type="button" class="overview-toggle featured-overview-toggle" aria-expanded="false">Teljes leírás <span>⌄</span></button>'
+    : '<p class="featured-overview">Fedezd fel, hol érhető el ez a cím Magyarországon.</p>';
+  card.innerHTML = '<div class="featured-copy"><div class="featured-kicker"><span class="featured-dot"></span> STREAMFINDER VÁLASZTÁS</div><h2>' + esc(title) + '</h2><div class="featured-meta">' + (year || "Évszám nélkül") + ' · ' + (type === "movie" ? "Film" : "Sorozat") + '</div>' + rating + overviewMarkup + '<div class="featured-actions"><button type="button" class="favorite-btn ' + (isFavorite(type, item.id) ? "saved" : "") + '" data-favorite-type="' + type + '" data-favorite-id="' + item.id + '" aria-label="Kedvenc váltása">' + (isFavorite(type, item.id) ? "♥" : "♡") + '</button></div><div class="featured-offers">' + (offers || '<div class="none">Nincs megjeleníthető magyarországi ajánlat.</div>') + '</div></div><div class="featured-art" aria-hidden="true"></div>';
   results.append(card);
 }
 
