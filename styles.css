@@ -84,3 +84,27 @@ dialog{background:#111b2e;color:white;border:1px solid var(--line);border-radius
 .overview-toggle:hover{background:#8d82ff18;text-decoration:none}
 @media(prefers-reduced-motion:no-preference){.favorite-btn.saved{animation:sf-heart-pop .28s ease-out}@keyframes sf-heart-pop{0%{transform:scale(.88)}65%{transform:scale(1.12)}100%{transform:scale(1)}}}
 @media(max-width:430px){.featured .provider{max-width:100%;width:max-content}.featured .provider-open{font-size:9px}.featured-copy{background:linear-gradient(180deg,#121d31f0,#121d31fa)}}
+
+/* Subtle StreamFinder motion */
+@media(prefers-reduced-motion:no-preference){
+  .logo{animation:sf-logo-glow 5s ease-in-out infinite}
+  @keyframes sf-logo-glow{0%,100%{box-shadow:0 8px 30px #617cff44}50%{box-shadow:0 8px 34px #9b8cff77,0 0 0 4px #9b8cff0d}}
+  .hero{animation:sf-hero-in .55s cubic-bezier(.2,.75,.25,1) both}
+  @keyframes sf-hero-in{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+  .results .featured,.results .movie{animation:sf-card-in .42s cubic-bezier(.2,.75,.25,1) both}
+  .results .movie:nth-child(2){animation-delay:.04s}
+  .results .movie:nth-child(3){animation-delay:.08s}
+  .results .movie:nth-child(4){animation-delay:.12s}
+  @keyframes sf-card-in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+  .type-btn,.view-tab,.provider-filter,.search button,.install-btn{transition:transform .16s ease,box-shadow .16s ease,background .16s ease,border-color .16s ease}
+  .type-btn:hover,.view-tab:hover,.provider-filter:hover{transform:translateY(-1px)}
+  .type-btn.active,.view-tab.active,.provider-filter.active{box-shadow:0 0 0 1px #a3aaff26 inset,0 5px 16px #617cff1c}
+  .search button:hover,.install-btn:hover{transform:translateY(-1px);box-shadow:0 7px 20px #617cff55}
+  .search button:active,.favorite-btn:active,.provider-link:active{transform:scale(.97)}
+  .provider-link{transition:transform .17s ease,box-shadow .17s ease,border-color .17s ease,background .17s ease}
+  .overview-toggle span{display:inline-block;transition:transform .2s ease}
+  .overview-toggle[aria-expanded="true"] span{transform:rotate(180deg)}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
