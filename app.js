@@ -126,7 +126,7 @@ function providerList(items, label, title) {
     : items;
   if (!filtered.length) return "";
   return '<div class="kind">' + label + '</div><div class="providers">' + filtered.map(p =>
-    '<a class="provider provider-link" href="' + esc(providerSearchUrl(p, title)) + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(p.provider_name + " megnyitása: " + title) + '">' +
+    '<a class="provider provider-link provider-' + (providerKey(p) || "other") + '" href="' + esc(providerSearchUrl(p, title)) + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(p.provider_name + " megnyitása: " + title) + '">' +
     (p.logo_path ? '<img src="' + IMG.replace("w342", "w92") + p.logo_path + '" alt="">' : "") +
     '<span>' + esc(p.provider_name) + '</span><span class="provider-open">Megnyitás ↗</span></a>'
   ).join("") + '</div>';
