@@ -8,5 +8,9 @@
 <rect x="42" y="42" width="428" height="428" rx="112" fill="url(#bg)"/>
 <path d="M42 154Q42 42 154 42H358Q470 42 470 154V220Q256 160 42 282Z" fill="url(#shine)"/>
 <circle cx="257" cy="254" r="132" fill="#24134f" opacity=".24" filter="url(#shadow)"/>
-<text x="256" y="302" text-anchor="middle" font-family="Arial,sans-serif" font-size="190" font-weight="900" letter-spacing="-17" fill="#fff">ST</text>
+<g fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M337 137C303 112 239 105 193 124C143 144 128 191 155 218C180 243 267 248 313 273C362 300 356 357 310 382C267 406 191 397 151 365" stroke-width="37"/>
+  <path d="M226 145H393M309 145L277 373" stroke-width="37"/>
+</g>
+<path d="M382 106l22 10-17 16" fill="none" stroke="#c8c0ff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
