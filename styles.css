@@ -54,3 +54,9 @@ dialog{background:#111b2e;color:white;border:1px solid var(--line);border-radius
 .overview-toggle{display:inline-flex;align-items:center;gap:7px;margin:6px 0 2px;padding:0;border:0;background:transparent;color:#b8b2ff;font:750 11px system-ui,sans-serif;cursor:pointer}
 .overview-toggle span{font-size:15px;line-height:1}
 .overview-toggle:hover{text-decoration:underline;color:#d4ceff}
+
+/* Expandable synopsis also applies to the featured result */
+.featured-overview.collapsed{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.featured-overview.expanded{display:block;overflow:visible}
+.featured-overview p{margin:0}
+.featured-overview-toggle{margin-top:5px;margin-bottom:7px}
