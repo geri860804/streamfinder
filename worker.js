@@ -21,6 +21,7 @@ function json(body, status, origin) {
 
 function allowedPath(path) {
   if (/^\/search\/(movie|tv)$/.test(path)) return true;
+  if (/^\/trending\/(movie|tv)\/week$/.test(path)) return true;
   return /^\/(movie|tv)\/\d+\/(watch\/providers|external_ids)$/.test(path);
 }
 
